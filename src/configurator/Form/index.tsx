@@ -1,29 +1,30 @@
+import { ConfigurationTools } from '@/configurator/ConfigurationTools/ConfigurationTools';
+import { useThreekit } from '@/context/ThreekitContext';
 import { useAttributes } from '@/context/ThreekitContext/hooks/useAttributes';
-import { usePlayerStatus } from '@/context/ThreekitContext/hooks/usePlayerStatus';
+import { AttributeField } from './AttributeField';
 import s from './styles.module.css';
 
 export const Form = () => {
-    const { isLoaded, isProcessing } = usePlayerStatus();
+    const { isLoaded, error } = useThreekit();
     const attributes = useAttributes();
 
     if (!isLoaded) {
         return (
             <div className={s.form}>
-                <div className={s.loader}>Loading...</div>
+                <div className={s.loader}>{error ? <p role="alert">{error}</p> : 'Loading...'}</div>
             </div>
         );
     }
 
     return (
         <div className={s.form}>
-            {isProcessing && <div className={s.processing} />}
+            <ConfigurationTools />
 
             <ul className={s.attributeList}>
                 {attributes.map((attribute, idx) => {
                     return (
                         <li key={idx} className={s.attributeItem}>
-                            <span className={s.attributeName}>{attribute.name}</span>
-                            <span className={s.attributeValue}>{JSON.stringify(attribute?.value ?? attribute)}</span>
+                            <AttributeField attribute={attribute} />
                         </li>
                     );
                 })}

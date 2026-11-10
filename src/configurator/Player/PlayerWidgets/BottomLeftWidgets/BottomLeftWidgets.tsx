@@ -1,42 +1,51 @@
 import { useEffect } from 'react';
 import { Player } from '@threekit-tools/treble/dist';
-import clsx from 'clsx';
+import { getHistoryShortcut } from '@/lib/utils/historyShortcut';
+import { useThreekit } from '@/context/ThreekitContext';
 import { useUndoRedo } from '@/context/ThreekitContext/hooks/useUndoRedo';
 import { Button } from '@/components/ui/Button/Button';
 import s from './BottomLeftWidgets.module.css';
 
 export const BottomLeftWidgets = () => {
-    const { undo, redo } = useUndoRedo();
-
+    const { undo, redo, canUndo, canRedo } = useUndoRedo();
+    const { isLoaded, isProcessing } = useThreekit();
     useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
-            const ctrlKey = isMac ? e.metaKey : e.ctrlKey;
-
-            if (ctrlKey && e.key === 'z' && !e.shiftKey) {
-                e.preventDefault();
-                undo();
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (!isLoaded || isProcessing) return;
+            const action = getHistoryShortcut(event);
+            if (action === 'undo' && canUndo) {
+                event.preventDefault();
+                void undo().catch(() => {});
             }
-
-            if (ctrlKey && ((e.key === 'z' && e.shiftKey) || e.key === 'y')) {
-                e.preventDefault();
-                redo();
+            if (action === 'redo' && canRedo) {
+                event.preventDefault();
+                void redo().catch(() => {});
             }
         };
-
         window.addEventListener('keydown', handleKeyDown);
         return () => {
-            return window.removeEventListener('keydown', handleKeyDown);
+            window.removeEventListener('keydown', handleKeyDown);
         };
-    }, [undo, redo]);
-
+    }, [undo, redo, canUndo, canRedo, isLoaded, isProcessing]);
     return (
         <Player.BottomLeftWidgets>
             <div className={s.container_widgets}>
-                <Button className={s.button} onClick={undo}>
+                <Button
+                    className={s.button}
+                    disabled={!isLoaded || isProcessing || !canUndo}
+                    onClick={() => {
+                        void undo().catch(() => {});
+                    }}
+                >
                     Undo
                 </Button>
-                <Button className={clsx(s.button)} onClick={redo}>
+                <Button
+                    className={s.button}
+                    disabled={!isLoaded || isProcessing || !canRedo}
+                    onClick={() => {
+                        void redo().catch(() => {});
+                    }}
+                >
                     Redo
                 </Button>
             </div>

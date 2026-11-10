@@ -1,5 +1,7 @@
 # Threekit Configurator Template
 
+Configuration history, full snapshots, nested synchronization, camera exports and PDF persistence are documented in [Threekit capabilities](./docs/threekit-capabilities.md). Project settings live in `src/lib/configuratorSettings.ts`.
+
 > by rkr (Ruslan Krasiuk)
 
 A Vite-based React + TypeScript template for building Threekit product configurators as embeddable widgets.
@@ -170,7 +172,7 @@ Table of contents:
         - `useGetTranslation.ts` - returns the `getTranslation` method;
         - `useGetRotation.ts` - returns the `getRotation` method;
         - `usePlayerStatus.ts` - returns `{ isLoaded, isProcessing }`;
-        - `useUndoRedo.ts` - returns `{ undo, redo }`;
+        - `useUndoRedo.ts` - returns `{ undo, redo, canUndo, canRedo }`;
 
 ### Services & API layer
 
@@ -193,7 +195,7 @@ Table of contents:
 ### Global application files
 
 - `src/hooks` - contains global hooks directory:
-    - `useThreekitInit.ts` - handles post-load synchronization: reads display attributes from the initialized player and stores them in Zustand;
+    - `useThreekitInit.ts` - captures the loaded full configuration as the reset baseline and initializes display attributes/history;
 - `src/context` - global React context providers:
     - `ThreekitContext/` - see [Threekit Context](#threekit-context);
 - `src/styles` - contains global style files:
@@ -288,11 +290,11 @@ The following hooks are available globally from `src/context/ThreekitContext/hoo
 | --------------------- | ----------------------------------------------------------------------- |
 | `useAttribute(name)`  | Reactively reads a single attribute value from the store                |
 | `useAttributes()`     | Reactively reads all attribute values from the store                    |
-| `useSetAttribute()`   | Returns `setAttribute(name, value)` — optimistic update + Threekit sync |
+| `useSetAttribute()`   | Returns `setAttribute(name, value)` — serialized change + scene evaluation + history |
 | `useGetTranslation()` | Returns `getTranslation(nodeId)` — reads node translation from scene    |
 | `useGetRotation()`    | Returns `getRotation(nodeId)` — reads node rotation from scene          |
 | `usePlayerStatus()`   | Returns `{ isLoaded, isProcessing }`                                    |
-| `useUndoRedo()`       | Returns `{ undo, redo }`                                                |
+| `useUndoRedo()`       | Returns `{ undo, redo, canUndo, canRedo }`                                                |
 
 Or use `useThreekit()` to access all of the above at once:
 
@@ -422,9 +424,9 @@ QueryClientProvider
 
 After the Threekit player loads (`useThreekitInitStatus` returns `true`), `useThreekitInit` runs automatically inside `<Player />`:
 
-1. Reads display attributes from `window.threekit.configurator`;
-2. Populates the Zustand store with the attributes;
-3. Sets `isLoaded = true` so the form renders.
+1. Reads the full configuration, root attributes and registered nested attributes from the initialized Player;
+2. Stores independent current and initial snapshots without adding history steps;
+3. Clears history and sets `isLoaded = true` so the form renders. Repeated initialization of the same instance preserves the baseline.
 
 Saved configuration restore is not handled here. Treble reads `?tkConfigId=` before player initialization, fetches the saved configuration, and passes it to Threekit as the initial configuration.
 
@@ -470,7 +472,7 @@ const ColorPicker = ({ attributeName }: { attributeName: string }) => {
     const setAttribute = useSetAttribute();
 
     const handleChange = (assetId: string) => {
-        // Optimistically updates store, then syncs with Threekit
+        // Applies to Player, evaluates, then commits synchronized attributes and full history
         setAttribute(attributeName, { assetId });
     };
 
@@ -484,12 +486,12 @@ const ColorPicker = ({ attributeName }: { attributeName: string }) => {
 import { useUndoRedo } from '@/context/ThreekitContext/hooks/useUndoRedo';
 
 const Controls = () => {
-    const { undo, redo } = useUndoRedo();
+    const { undo, redo, canUndo, canRedo } = useUndoRedo();
 
     return (
         <>
-            <button onClick={undo}>Undo</button>
-            <button onClick={redo}>Redo</button>
+            <button disabled={!canUndo} onClick={() => { void undo().catch(() => {}); }}>Undo</button>
+            <button disabled={!canRedo} onClick={() => { void redo().catch(() => {}); }}>Redo</button>
         </>
     );
 };
