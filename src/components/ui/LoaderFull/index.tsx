@@ -9,10 +9,12 @@ export const LoaderFull = ({ isLoading }: LoaderFullProps) => {
     return (
         <div
             className={s.wrap}
+            role="status"
             aria-hidden={!isLoading}
             style={{ opacity: isLoading ? 1 : 0, pointerEvents: isLoading ? 'all' : 'none' }}
         >
-            <LoaderSpinnerIcon className={s.spinner} />
+            <span className="sr-only">Loading configurator</span>
+            <LoaderSpinnerIcon aria-hidden="true" className={s.spinner} />
         </div>
     );
 };

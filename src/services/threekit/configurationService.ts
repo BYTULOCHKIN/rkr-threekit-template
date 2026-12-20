@@ -151,7 +151,9 @@ const transaction = async (change: () => Promise<void>, mode: 'edit' | 'undo' | 
                 store.temporal.getState().clear();
                 store.setState({ isLoaded: false });
             });
-            throw new AggregateError([error, recoveryError], 'Configuration update and recovery both failed');
+            throw new AggregateError([error, recoveryError], 'Configuration update and recovery both failed', {
+                cause: recoveryError,
+            });
         }
         throw error;
     }

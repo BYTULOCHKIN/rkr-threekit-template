@@ -61,76 +61,47 @@ Table of contents:
 - **[Zustand](https://zustand-demo.pmnd.rs)** - Lightweight state management for configurator attributes;
 - **[Zundo](https://github.com/charkour/zundo)** - Undo/redo middleware for Zustand;
 - **[`@threekit-tools/treble`](https://www.npmjs.com/package/@threekit-tools/treble)** - React provider and hooks for Threekit player initialization;
-- **[TailwindCSS](https://tailwindcss.com)** - Utility-first styling;
+- **CSS Modules** for component styles and scoped resets.
 - **[Ky](https://github.com/sindresorhus/ky)** - Modern HTTP client;
 - **[Zod](https://zod.dev)** - TypeScript-first schema validation;
 - **[ESLint](https://eslint.org)**, **[Prettier](https://prettier.io)**, **[StyleLint](https://stylelint.io)**, **[Husky](https://typicode.github.io/husky)** - Code quality and formatting;
 
 ## 🚀 Quick start
 
-1. Install [Node.js](https://nodejs.org);
-    > Requires [Node.js](https://nodejs.org) version >=22
-2. Install the NPM dependencies by running `npm ci`;
-3. Create `.env.local` and add your Threekit credentials. Use `.env.local.example` as a reference;
+Use Node 24 and npm 11. Run `npm ci`, copy `.env.local.example` to `.env.local`, then run `npm run dev`. Open http://localhost:9777. Without settings the app lists the missing fields and skips player startup.
+
+### Environment variables
+
+| Name | Purpose |
+| --- | --- |
+| `VITE_TK_ENV` | Threekit subdomain, default `preview`. For `admin-fts`, set the same three fields below to values for that environment. |
+| `VITE_TK_PUBLIC_TOKEN` | Public browser token for the allowed host domains. |
+| `VITE_TK_ORG_ID` | Organization ID. |
+| `VITE_TK_ASSET_ID` | Product asset UUID v4. |
+| `VITE_BASE` | Standalone deployment path, default `/`. |
+| `VITE_API_URL` | Optional base URL for the separate application API. |
+| `VITE_TREBLE_DEBUG`, `VITE_TREBLE_SCRIPTS` | Optional Treble flags, both default to false. |
+
+Vite exposes public settings in the browser. Never put private API tokens in these fields. Restart Vite after edits and rebuild any published files. The player uses WebGL and the draft stage. Review the stage and token domain restrictions before publishing.
 
 ## 🤖 Commands
 
-- Runs the local dev server:
-    ```
-    npm run dev:vite
-    ```
-- Runs `tsc` CLI in watch mode:
-    ```
-    npm run dev:tsc
-    ```
-- Runs the local dev server and `tsc` together:
-    ```
-    npm run dev
-    ```
-- Runs the local dev server in scan mode and `tsc` together:
-    ```
-    npm run dev:scan
-    ```
-- Builds the SPA to `./dist/`:
-    ```
-    npm run build
-    ```
-- Builds the embed bundle to `./dist-embed/`:
-    ```
-    npm run build:embed
-    ```
-- Previews your build locally:
-    ```
-    npm run preview
-    ```
-- Runs `tsc` CLI:
-    ```
-    npm run tsc
-    ```
-- Checks your JavaScript/TypeScript for errors and warnings:
-    ```
-    npm run lint:eslint
-    ```
-- Checks your CSS for errors and warnings:
-    ```
-    npm run lint:stylelint
-    ```
-- Checks your code formatting:
-    ```
-    npm run lint:prettier
-    ```
-- Checks your code all together:
-    ```
-    npm run lint
-    ```
-- Fixes your code formatting:
-    ```
-    npm run fix:prettier
-    ```
-- Installs husky:
-    ```
-    npm run prepare
-    ```
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start Vite and the TypeScript watcher on the local machine. |
+| `npm run dev:host` | Expose Vite on the network for device testing. |
+| `npm run dev:scan` | Enable React Scan during development. |
+| `npm run tsc`, `npm run lint`, `npm test` | Check types, formatting, lint rules and Vitest tests. |
+| `npm run build`, `npm run preview` | Build and serve the standalone site. |
+| `npm run build:embed` | Build the single script described below. |
+| `npm run analyze` | Write the standalone bundle report to `tmp/bundle.html`. |
+| `npm run e2e` | Build isolated fixtures in `tmp` and check first start, accessibility and script integration in Chromium. |
+
+Treble 0.0.104 still depends on React Redux 7 and Redux Toolkit 1. Their peer declarations stop at React 18, so npm may warn about React 19. Keep the lockfile and run the browser checks when upgrading.
+
+Install the test browser once with `npx playwright install chromium --only-shell`. The browser tests intercept the player script. Use a real asset to verify WebGL rendering, history, camera exports and PDF uploads.
+
+CI runs for pull requests and before Pages deployment. Set the public Threekit fields in GitHub Actions repository variables. Pages defaults to `/<repository-name>/`. Set `VITE_BASE=/` for a root domain.
 
 ## 🧶 Structure
 
@@ -138,7 +109,7 @@ Table of contents:
 
 - `src/components` - contains shared components with business logic. These are reusable components that may include some business logic. Each component should consist of:
     - `index.tsx` - the component file itself;
-    - `styles.module.css` - styles of component file. This file is optional, since we use TailwindCSS;
+    - `styles.module.css` - styles of component file. Use CSS Modules for component styles.
     - `types.ts` - types of component file (optional);
     - `hooks` - contains component hooks dir (optional). Should consist of:
         - `<hookName>.ts` - the hook file itself;
@@ -508,7 +479,7 @@ The template supports two build modes controlled by the `BUILD_MODE` environment
 | `npm run build`       | `dist/`                        | SPA                | Local dev / standalone hosting |
 | `npm run build:embed` | `dist-embed/threekit-embed.js` | IIFE (single file) | Embedding in client pages      |
 
-The embed build inlines all assets (images, fonts, SVGs) into a single JS file — no external requests needed from the host page.
+The embed script injects its CSS into the document head and includes local fonts and icons. The page still needs network access to the Threekit player, assets and APIs. Allow the script and injected styles in the host content security policy.
 
 ### Embedding in a client page
 
@@ -523,41 +494,3 @@ Add a mount div and load the embed script on the client's page:
 ```
 
 To open a saved configuration, append `?tkConfigId=<id>` to the page URL.
-
----
-
-## Getting Started
-
-This is a [GitHub Template Repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
-
-### Via GitHub UI
-
-Click **"Use this template"** → **"Create a new repository"** on the repository page.
-
-### Via GitHub CLI
-
-```bash
-gh repo create <my-new-project> --template ruslan-krasiuk/threekit-rkr-template --clone
-cd <my-new-project>
-```
-
-### Next steps
-
-```bash
-npm install
-cp .env.local.example .env.local
-# Add your Threekit credentials to .env.local
-npm run dev
-```
-
-### Environment variables
-
-| Variable                         | Description                                    |
-| -------------------------------- | ---------------------------------------------- |
-| `VITE_TK_ENV`                    | Threekit environment: `preview` or `admin-fts` |
-| `VITE_TK_PUBLIC_TOKEN`           | Public token for `preview` environment         |
-| `VITE_TK_ASSET_ID`               | Asset ID for `preview` environment             |
-| `VITE_TK_ORG_ID`                 | Org ID for `preview` environment               |
-| `VITE_TK_ADMIN_FTS_PUBLIC_TOKEN` | Public token for `admin-fts` environment       |
-| `VITE_TK_ADMIN_FTS_ASSET_ID`     | Asset ID for `admin-fts` environment           |
-| `VITE_TK_ADMIN_FTS_ORG_ID`       | Org ID for `admin-fts` environment             |

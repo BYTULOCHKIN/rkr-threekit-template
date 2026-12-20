@@ -31,3 +31,10 @@ dist-ssr
 *.sln
 *.sw?
 .zed
+
+/test-results
+/playwright-report
+/coverage
+.env
+.env.*
+!.env.local.example

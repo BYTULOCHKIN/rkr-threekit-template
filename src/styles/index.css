@@ -1,7 +1,10 @@
 @import url("./reset.css");
 @import url("./fonts.css");
 
-:root {
+:where(#threekit-player) {
+    isolation: isolate;
+    font-family: "Threekit Helvetica", sans-serif;
+
     /* Common Variables */
     --color-white-100: #ffffff;
     --color-white-200: #faf9f7;
@@ -60,95 +63,91 @@
     --button-font-size-big: 1rem;
     --button-font-size-medium: 0.875rem;
     --button-font-size-small: 0.8125rem;
-}
 
-::selection {
-    color: var(--color-white-100);
-    background-color: var(--color-primary);
-}
-
-body {
-    font-family: "Helvetica", sans-serif;
-}
-
-.sr-only {
-    display: inline-block;
-    position: absolute;
-    overflow: hidden;
-    clip-path: rect(0 0 0 0);
-    height: 1px;
-    width: 1px;
-    margin: -1px;
-    padding: 0;
-    border-width: 0;
-}
-
-.full-height {
-    min-height: 100vh;
-    min-height: 100svh;
-}
-
-.focus-primary:focus-visible {
-    outline: 2px solid transparent;
-    outline-offset: 2px;
-    box-shadow:
-        var(--ring-offset-shadow),
-        var(--ring-shadow),
-        0 0 rgb(0 0 0 / 0);
-}
-
-.focus-primary:focus {
-    outline: 2px solid transparent;
-    outline-offset: 2px;
-    box-shadow:
-        var(--ring-offset-shadow),
-        var(--ring-shadow),
-        0 0 rgb(0 0 0 / 0);
-}
-
-.focus-within-primary:focus-within {
-    outline: 2px solid transparent;
-    outline-offset: 2px;
-    box-shadow:
-        var(--ring-offset-shadow),
-        var(--ring-shadow),
-        0 0 rgb(0 0 0 / 0);
-}
-
-.focus-primary:focus:not(.focus-primary:focus-visible) {
-    --ring-width: 0;
-
-    outline: none;
-    box-shadow: none;
-}
-
-.focus-primary-child {
-    outline: 2px solid transparent;
-    outline-offset: 2px;
-    box-shadow:
-        var(--ring-offset-shadow),
-        var(--ring-shadow),
-        0 0 rgb(0 0 0 / 0);
-}
-
-@media (hover: hover) and (pointer: fine) {
-    *::-webkit-scrollbar {
-        width: var(--scrollbar-size);
-        height: var(--scrollbar-size);
+    ::selection {
+        color: var(--color-white-100);
+        background-color: var(--color-primary);
     }
 
-    *::-webkit-scrollbar-thumb:hover {
-        background-color: var(--scrollbar-thumb-color-hover);
-        border-color: var(--scrollbar-thumb-color-hover);
+    .sr-only {
+        display: inline-block;
+        position: absolute;
+        overflow: hidden;
+        clip-path: rect(0 0 0 0);
+        height: 1px;
+        width: 1px;
+        margin: -1px;
+        padding: 0;
+        border-width: 0;
     }
 
-    *::-webkit-scrollbar-track {
-        background-color: var(--scrollbar-track-color);
+    .full-height {
+        min-height: 100vh;
+        min-height: 100svh;
     }
 
-    *::-webkit-scrollbar-thumb {
-        background-color: var(--scrollbar-thumb-color);
-        border-radius: 6px;
-        border: 4px solid var(--scrollbar-thumb-color);
+    .focus-primary:focus-visible {
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+        box-shadow:
+            var(--ring-offset-shadow),
+            var(--ring-shadow),
+            0 0 rgb(0 0 0 / 0);
+    }
+
+    .focus-primary:focus {
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+        box-shadow:
+            var(--ring-offset-shadow),
+            var(--ring-shadow),
+            0 0 rgb(0 0 0 / 0);
+    }
+
+    .focus-within-primary:focus-within {
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+        box-shadow:
+            var(--ring-offset-shadow),
+            var(--ring-shadow),
+            0 0 rgb(0 0 0 / 0);
+    }
+
+    .focus-primary:focus:not(.focus-primary:focus-visible) {
+        --ring-width: 0;
+
+        outline: none;
+        box-shadow: none;
+    }
+
+    .focus-primary-child {
+        outline: 2px solid transparent;
+        outline-offset: 2px;
+        box-shadow:
+            var(--ring-offset-shadow),
+            var(--ring-shadow),
+            0 0 rgb(0 0 0 / 0);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+        *::-webkit-scrollbar {
+            width: var(--scrollbar-size);
+            height: var(--scrollbar-size);
+        }
+
+        *::-webkit-scrollbar-thumb:hover {
+            background-color: var(--scrollbar-thumb-color-hover);
+            border-color: var(--scrollbar-thumb-color-hover);
+        }
+
+        *::-webkit-scrollbar-track {
+            background-color: var(--scrollbar-track-color);
+        }
+
+        *::-webkit-scrollbar-thumb {
+            background-color: var(--scrollbar-thumb-color);
+            border-radius: 6px;
+            border: 4px solid var(--scrollbar-thumb-color);
+        }
     }
 }

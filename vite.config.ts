@@ -1,6 +1,8 @@
 /// <reference types="vite-plugin-svgr/client" />
 import { fileURLToPath } from 'node:url';
-import react from '@vitejs/plugin-react';
+import babel from '@rolldown/plugin-babel';
+import react, { reactCompilerPreset } from '@vitejs/plugin-react';
+import { visualizer } from 'rollup-plugin-visualizer';
 import { defineConfig, loadEnv } from 'vite';
 import svgr from 'vite-plugin-svgr';
 
@@ -53,6 +55,7 @@ export default defineConfig(({ mode }) => {
     const isEmbedBuild = process.env.BUILD_MODE === 'embed';
     const trebleEnv = getTrebleEnv(env);
     return {
+        base: isEmbedBuild ? '/' : env.VITE_BASE || '/',
         optimizeDeps: {
             include: [
                 '@threekit-tools/treble',
@@ -62,11 +65,28 @@ export default defineConfig(({ mode }) => {
             ],
         },
         plugins: [
-            react({
-                babel: {
-                    plugins: ['babel-plugin-react-compiler'],
+            react(),
+            babel({ presets: [reactCompilerPreset()] }),
+            mode === 'analyze' && visualizer({ filename: 'tmp/bundle.html' }),
+            isEmbedBuild && {
+                name: 'embed-styles',
+                enforce: 'post',
+                generateBundle(_, bundle) {
+                    const entry = Object.values(bundle).find((item) => item.type === 'chunk' && item.isEntry);
+                    if (entry?.type !== 'chunk') this.error('Missing embed entry');
+                    for (const [file, asset] of Object.entries(bundle)) {
+                        if (asset.type !== 'asset' || !file.endsWith('.css')) continue;
+                        const css =
+                            typeof asset.source === 'string' ? asset.source : new TextDecoder().decode(asset.source);
+                        entry.code =
+                            '(()=>{const style=document.createElement("style"); style.textContent=' +
+                            JSON.stringify(css) +
+                            '; document.head.append(style)})();\n' +
+                            entry.code;
+                        delete bundle[file];
+                    }
                 },
-            }),
+            },
             svgr({
                 include: '**/*.svg?react',
                 svgrOptions: {
@@ -96,6 +116,8 @@ export default defineConfig(({ mode }) => {
                       formats: ['iife'],
                   },
                   outDir: 'dist-embed',
+                  copyPublicDir: false,
+                  rolldownOptions: { output: { codeSplitting: false } },
                   target: ['es2022', 'edge100', 'firefox100', 'chrome100', 'safari15.4', 'opera90'],
                   assetsInlineLimit: () => {
                       return true;
@@ -103,22 +125,19 @@ export default defineConfig(({ mode }) => {
               }
             : {
                   outDir: 'dist',
-                  commonjsOptions: {
-                      include: [/threekit-tools/, /node_modules/],
-                  },
               },
 
-        define: defineTrebleEnv(trebleEnv),
+        define: {
+            ...defineTrebleEnv(trebleEnv),
+            ...(isEmbedBuild ? { 'process.env.NODE_ENV': JSON.stringify('production') } : {}),
+        },
 
         resolve: {
             alias: [
+                // Treble probes optional CommonJS files even when the provider receives all settings.
                 {
-                    find: '@threekit/rest-api',
-                    replacement: fileURLToPath(new URL('./src/lib/threekit-stubs/rest-api.ts', import.meta.url)),
-                },
-                {
-                    find: '@threekit/analytics',
-                    replacement: fileURLToPath(new URL('./src/lib/threekit-stubs/analytics.ts', import.meta.url)),
+                    find: /^\/(?:threekit\.config|\.treble\/(?:player|treble)\.config)\.js$/,
+                    replacement: fileURLToPath(new URL('./src/lib/trebleDefaults.ts', import.meta.url)),
                 },
                 {
                     find: '@/icons',

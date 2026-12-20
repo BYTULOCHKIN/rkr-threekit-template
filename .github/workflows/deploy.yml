@@ -7,24 +7,25 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: "pages"
   cancel-in-progress: false
 
 jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
   build:
+    needs: checks
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: "npm"
 
       - name: Install dependencies
@@ -33,7 +34,11 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          VITE_BASE: /rkr-template/
+          VITE_BASE: ${{ vars.VITE_BASE || format('/{0}/', github.event.repository.name) }}
+          VITE_TK_ENV: ${{ vars.VITE_TK_ENV || 'preview' }}
+          VITE_TK_ORG_ID: ${{ vars.VITE_TK_ORG_ID }}
+          VITE_TK_PUBLIC_TOKEN: ${{ vars.VITE_TK_PUBLIC_TOKEN }}
+          VITE_TK_ASSET_ID: ${{ vars.VITE_TK_ASSET_ID }}
           VITE_API_URL: ${{ vars.VITE_API_URL }}
 
       - name: Upload artifact
@@ -42,6 +47,9 @@ jobs:
           path: ./dist
 
   deploy:
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

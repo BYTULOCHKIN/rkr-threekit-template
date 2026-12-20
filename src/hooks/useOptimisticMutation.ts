@@ -39,14 +39,14 @@ export const useOptimisticMutation = <
                 queryKey,
             });
 
-            const snapshot = queryClient.getQueryData(queryKey);
+            const snapshot = queryClient.getQueryData<TInferredQueryFnData>(queryKey);
 
             queryClient.setQueryData<TInferredQueryFnData>(queryKey, (old) => {
                 return updater(old, variables);
             });
 
             return () => {
-                queryClient.setQueryData(queryKey, snapshot);
+                queryClient.setQueryData<TInferredQueryFnData>(queryKey, snapshot);
             };
         },
         onError(_error, _variables, rollback) {

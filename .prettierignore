@@ -1,5 +1,7 @@
-**/node_modules
-**/dist
-**/tmp
-
-routeTree.gen.ts
+node_modules
+dist
+dist-embed
+tmp
+coverage
+playwright-report
+test-results

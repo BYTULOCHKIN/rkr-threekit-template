@@ -1,11 +1,12 @@
+import { environment } from '@/lib/schemas';
+
 /** Resolves browser-safe credentials for the configured Threekit environment. */
 export const getThreekitSettings = () => {
-    const env = import.meta.env.VITE_TK_ENV ?? 'preview';
-    if (!/^[a-z0-9-]+$/i.test(env)) throw new Error('Invalid Threekit environment.');
+    const env = environment.parse(import.meta.env.VITE_TK_ENV);
     return {
         baseUrl: `https://${env}.threekit.com`,
-        token: import.meta.env.VITE_TK_PUBLIC_TOKEN as string | undefined,
-        orgId: import.meta.env.VITE_TK_ORG_ID as string | undefined,
+        token: import.meta.env.VITE_TK_PUBLIC_TOKEN?.trim(),
+        orgId: import.meta.env.VITE_TK_ORG_ID?.trim(),
     };
 };
 
